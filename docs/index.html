@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology</title>
+<meta name="description" content="QuadLoom is a training-free agent for quad mesh retopology. It sketches and plans the edge flow, builds the mesh region by region in Blender, and verifies every round. Available as a skill for Claude Code and Codex.">
+<meta name="author" content="Yuming Zhao, Junhui Hou">
+<meta name="citation_title" content="QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology">
+<meta name="citation_author" content="Zhao, Yuming">
+<meta name="citation_author_institution" content="City University of Hong Kong">
+<meta name="citation_author" content="Hou, Junhui">
+<meta name="citation_author_institution" content="City University of Hong Kong">
+<meta name="citation_publication_date" content="2026">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://aidenzhao.github.io/QuadLoom/">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology">
+<meta property="og:description" content="A training-free agent that plans the edge flow and builds a quad mesh region by region in Blender, with every round verified. By Yuming Zhao and Junhui Hou.">
+<meta property="og:url" content="https://aidenzhao.github.io/QuadLoom/">
+<meta property="og:image" content="https://aidenzhao.github.io/QuadLoom/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Eight wireframe meshes retopologized with QuadLoom">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology">
+<meta name="twitter:description" content="A training-free agent that plans the edge flow and builds a quad mesh region by region in Blender.">
+<meta name="twitter:image" content="https://aidenzhao.github.io/QuadLoom/og.jpg">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="preload" as="font" type="font/woff2" href="fonts/cormorant-garamond-500.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/inter-400.woff2" crossorigin>
+<link rel="preload" as="image" href="media/build-poster.jpg">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "QuadLoom",
+  "alternateName": "QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology",
+  "description": "A training-free agent for quad mesh retopology, available as a skill for Claude Code and Codex.",
+  "author": [
+    { "@type": "Person", "name": "Yuming Zhao", "affiliation": { "@type": "Organization", "name": "City University of Hong Kong" } },
+    { "@type": "Person", "name": "Junhui Hou", "affiliation": { "@type": "Organization", "name": "City University of Hong Kong" } }
+  ],
+  "codeRepository": "https://github.com/AidenZhao/QuadLoom",
+  "programmingLanguage": "Python",
+  "license": "https://opensource.org/licenses/MIT",
+  "version": "0.1.0",
+  "url": "https://aidenzhao.github.io/QuadLoom/"
+}
+</script>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 16 16.5 7.5M9 7h8v8"/></symbol>
+  <symbol id="i-paper" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.500h7l4.500 4.500v11a1.500 1.500 0 0 1-1.500 1.500H7A1.500 1.500 0 0 1 5.500 19V5A1.500 1.500 0 0 1 7 3.500Z"/><path d="M14 3.500V8h4.500M9 12.500h6M9 16h4"/></g></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.500 4H15"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.500"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 7l10 10M17 7 7 17"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.200v13.600a.6.6 0 0 0 .92.500l10.600-6.800a.6.6 0 0 0 0-1L8.920 4.700A.6.6 0 0 0 8 5.200Z"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500M4.500 4.500v4h4"/></symbol>
+  <symbol id="i-mark" viewBox="18 16 132 136">
+    <g fill="none" stroke="currentColor" stroke-linecap="round">
+      <circle cx="76" cy="74" r="41" stroke-width="22" stroke-dasharray="1.5 9.233" stroke-linecap="butt" opacity=".85"/>
+      <circle cx="76" cy="74" r="30" stroke-width="2.2"/>
+      <circle cx="76" cy="74" r="52" stroke-width="2.2"/>
+      <path stroke-width="2.2" d="M113.210 101.040C116.110 103.180 125.470 109.280 130.600 113.900 135.720 118.520 141.750 126.290 143.980 128.760M99 113.840C101.560 116.650 109.590 125.410 114.380 130.700 119.180 135.990 125.530 143.090 127.770 145.560M124.290 111.020 109.360 125.260M134.140 119.890 118.560 135.410M143.980 128.760 127.770 145.560"/>
+      <circle class="mark-thread" cx="76" cy="74" r="41" stroke-width="4.200"/>
+    </g>
+  </symbol>
+</svg>
+
+<a class="skip" href="#abstract">Skip to content</a>
+<div class="thread" aria-hidden="true"><span></span></div>
+
+<nav class="nav" aria-label="Primary">
+  <a class="nav__brand" href="#top" aria-label="QuadLoom, back to top">
+    <svg class="nav__mark" aria-hidden="true"><use href="#i-mark"/></svg>
+    <span>QuadLoom</span>
+  </a>
+  <ul class="nav__links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#method">Method</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#start">Get started</a></li>
+  </ul>
+  <a class="nav__gh" href="https://github.com/AidenZhao/QuadLoom" rel="noopener">
+    <svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
+  </a>
+</nav>
+
+<!-- ═══════════════ Hero ═══════════════ -->
+<header class="hero" id="top">
+  <canvas class="hero__loom" aria-hidden="true"></canvas>
+
+  <div class="hero__copy">
+    <h1 class="hero__title" aria-label="QuadLoom"><span aria-hidden="true">Q</span><span aria-hidden="true">u</span><span aria-hidden="true">a</span><span aria-hidden="true">d</span><span aria-hidden="true">L</span><span aria-hidden="true">o</span><span aria-hidden="true">o</span><span aria-hidden="true">m</span></h1>
+    <p class="hero__tag">Agentic Edge-Flow Planning and Construction <br>for Quad Mesh Retopology</p>
+    <p class="hero__authors"><span>Yuming Zhao,</span> <span>Junhui Hou<sup aria-hidden="true">*</sup></span></p>
+    <p class="hero__aff"><span>City University of Hong Kong</span><span class="hero__note"><sup aria-hidden="true">*</sup>Corresponding author<span class="sr">: Junhui Hou</span></span></p>
+    <p class="hero__lede">A training-free agent that plans the edge flow and builds a quad mesh region by region in Blender, with every round verified.</p>
+    <div class="hero__cta">
+      <a class="btn btn--solid" href="https://github.com/AidenZhao/QuadLoom" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-github"/></svg>View on GitHub
+      </a>
+      <!-- arXiv: the preprint is submitted but not online yet. When it is, replace this <span> with
+           <a class="btn btn--ghost" href="https://arxiv.org/abs/XXXX.XXXXX" rel="noopener"><svg aria-hidden="true"><use href="#i-paper"/></svg>arXiv</a>
+           and add the identifier to the BibTeX entry in the Citation section. -->
+      <span class="btn btn--ghost btn--soon" role="link" aria-disabled="true" aria-label="arXiv preprint, coming soon">
+        <svg aria-hidden="true"><use href="#i-paper"/></svg>arXiv<small>soon</small>
+      </span>
+      <a class="btn btn--ghost" href="#start">Get started<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+
+  <figure class="film" id="film">
+    <div class="film__stage">
+    <div class="film__glow" aria-hidden="true"><canvas width="48" height="18"></canvas></div>
+    <div class="film__frame">
+      <video class="film__video" autoplay muted loop playsinline preload="auto" width="2400" height="900"
+             poster="media/build-poster.jpg"
+             aria-label="Three sculpts are retopologized round by round: a cartoon bunny in 15 rounds, a smiling bust in 11 and a realistic head in 20.">
+        <source src="media/build-2400.mp4" type="video/mp4" media="(min-width: 1100px) and (min-resolution: 1.5dppx)">
+        <source src="media/build-960.mp4" type="video/mp4" media="(max-width: 600px) and (max-resolution: 1.4dppx)">
+        <source src="media/build-1600.mp4" type="video/mp4">
+      </video>
+      <button class="film__toggle" type="button" aria-label="Pause the video" data-film-toggle>
+        <svg class="is-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+        <svg class="is-play" aria-hidden="true"><use href="#i-play"/></svg>
+      </button>
+      <div class="film__bar" aria-hidden="true"><span data-film-bar></span></div>
+    </div>
+    </div>
+    <figcaption class="film__cap">
+      <ul class="film__cast">
+        <li><b>Cartoon bunny</b><span>15 rounds · 7,552 quads</span></li>
+        <li><b>Smiling bust</b><span>11 rounds · 3,308 quads</span></li>
+        <li><b>Realistic head</b><span>20 rounds · 7,134 quads</span></li>
+      </ul>
+      <p>Three sculpts, retopologized round by round. Each round adds one region; orange marks the quads added in that round.</p>
+    </figcaption>
+  </figure>
+</header>
+
+<main>
+
+<!-- ═══════════════ Abstract ═══════════════ -->
+<section class="section abstract" id="abstract">
+  <div class="wrap">
+    <div class="abstract__grid">
+      <div class="head">
+        <p class="eyebrow" data-reveal><i></i>Paper</p>
+        <h2 class="title title--sm" data-reveal><em>Abstract</em></h2>
+      </div>
+      <p class="abstract__text" data-reveal>Retopology, which rebuilds a dense surface as a clean quad mesh whose edge loops follow its shape and deformation, is an essential but still largely manual step in 3D content creation. Traditional field-aligned remeshing methods align quads with curvature and sharp features, but they overlook how the surface will deform. Recent learning-based methods generate artist-like meshes directly, yet they are limited by the scarcity of quad data and resort to synthetic quad meshes, which lack high-level semantic information such as closed edge loops. To address these limitations, we introduce <strong>QuadLoom</strong>, to our knowledge the first agent for retopology, which exploits the artistic knowledge of large language models (LLMs) to build artist-style quad meshes without any training. Since LLMs are still insensitive to scale, an image model first sketches the intended edge flow over renders of the input, which is converted into an ordered plan of modeling operations. Following the plan, an LLM agent builds the mesh region by region with artist-style modeling tools, and each round is verified by an independent critic and deterministic checks on validity and shape fidelity. Furthermore, we construct <strong>RetopoBench</strong> to evaluate retopology against artist meshes. Experiments on generated meshes demonstrate that QuadLoom outperforms seven field-based and generative baselines in edge-flow quality.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ Overview ═══════════════ -->
+<section class="section overview" id="overview">
+  <div class="wrap">
+    <p class="eyebrow" data-reveal><i></i>Overview</p>
+    <p class="statement" data-words>QuadLoom doesn’t run an auto-remesher. It plans the edge flow and builds the quad mesh region by region with a set of modeling tools, <em>the way a 3D artist works.</em></p>
+
+    <div class="overview__cols">
+      <p data-reveal>QuadLoom is an agent skill for <a href="https://claude.com/claude-code" rel="noopener">Claude Code</a> and <a href="https://github.com/openai/codex" rel="noopener">Codex</a> that retopologizes high-poly meshes in Blender. Each round is reviewed by an independent critic and checked against quality metrics before the next region is built.</p>
+      <p data-reveal>It works with sculpts, scans and AI-generated meshes in <code>.obj</code>, <code>.fbx</code>, <code>.glb</code>, <code>.gltf</code>, <code>.ply</code> and <code>.stl</code>, and outputs a quad mesh as <code>retopo.obj</code>.</p>
+    </div>
+
+    <div class="bento" data-stagger>
+      <article class="card card--flow" data-spot>
+        <div class="card__art" aria-hidden="true">
+          <svg viewBox="0 0 420 220" preserveAspectRatio="xMidYMid slice" class="art-flow" data-art="flow"></svg>
+        </div>
+        <h3>Artist-style edge flow</h3>
+        <p>The agent places loops around the eyes, mouth and joints, which faces and limbs need in order to deform.</p>
+      </article>
+
+      <article class="card card--tools" data-spot>
+        <div class="card__num"><b data-count="24">24</b><span>modeling tools</span></div>
+        <div class="kit" aria-hidden="true">
+          <div class="kit__g" style="--n:4;--g:0"><span><i></i><i></i><i></i><i></i></span><b>key loops</b></div>
+          <div class="kit__g" style="--n:4;--g:1"><span><i></i><i></i><i></i><i></i></span><b>growing</b></div>
+          <div class="kit__g" style="--n:5;--g:2"><span><i></i><i></i><i></i><i></i><i></i></span><b>editing</b></div>
+          <div class="kit__g" style="--n:7;--g:3"><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>observing</b></div>
+          <div class="kit__g" style="--n:4;--g:4"><span><i></i><i></i><i></i><i></i></span><b>control</b></div>
+        </div>
+        <h3>Region-by-region construction</h3>
+        <p>It builds with contours, rings, strips, extrude, bridge, fill and more, one region per round.</p>
+        <div class="ticker" aria-hidden="true">
+          <div class="ticker__row"><span>add_contour</span><span>add_ring</span><span>add_loop</span><span>add_strip</span><span>extrude_chain</span><span>bridge_chains</span><span>fill_chain</span><span>add_quad</span><span>add_contour</span><span>add_ring</span><span>add_loop</span><span>add_strip</span><span>extrude_chain</span><span>bridge_chains</span><span>fill_chain</span><span>add_quad</span></div>
+          <div class="ticker__row ticker__row--rev"><span>relax</span><span>symmetrize</span><span>merge_by_distance</span><span>move_vertex</span><span>shape_check</span><span>get_stats</span><span>render</span><span>checkpoint</span><span>relax</span><span>symmetrize</span><span>merge_by_distance</span><span>move_vertex</span><span>shape_check</span><span>get_stats</span><span>render</span><span>checkpoint</span></div>
+        </div>
+      </article>
+
+      <article class="card card--review" data-spot>
+        <h3>Review every round</h3>
+        <p>A separate critic reviews each round from fresh renders. QuadLoom also checks coverage, quad ratio, poles and how closely the result matches the original shape.</p>
+        <ul class="card__vis checks" aria-hidden="true">
+          <li><svg><use href="#i-check"/></svg>coverage<b>≥ 0.97</b></li>
+          <li><svg><use href="#i-check"/></svg>quad ratio<b>≥ 0.97</b></li>
+          <li><svg><use href="#i-check"/></svg>pole ratio<b>≤ 0.10</b></li>
+          <li><svg><use href="#i-check"/></svg>shape match<b>two-way</b></li>
+        </ul>
+      </article>
+
+      <article class="card card--agent" data-spot>
+        <h3>Runs in your agent</h3>
+        <p>It works in Claude Code and Codex with no API key. An optional LLM gateway adds edge-flow sketches from an image model and a second-model critic.</p>
+        <div class="card__vis win" aria-hidden="true">
+          <div class="win__bar"><span class="is-on">Claude Code</span><span>Codex</span></div>
+          <div class="win__body">
+            <p class="win__line"><span class="prompt__caret">›</span><span>/quadloom</span><span class="prompt__cursor"></span></p>
+            <ul class="win__roles"><li>planner</li><li>builder</li><li>critic</li></ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card card--resume" data-spot>
+        <h3>Recoverable runs</h3>
+        <p>The mesh is autosaved after every edit, a crashed Blender can be restored, and a run can continue from an earlier result.</p>
+        <svg class="card__vis saves" viewBox="0 0 264 160" aria-hidden="true">
+          <path class="saves__l" pathLength="1" d="M0 46H118"/>
+          <path class="saves__lost" pathLength="1" d="M118 46H160"/>
+          <path class="saves__re" pathLength="1" d="M118 46C152 46 134 114 168 114H254"/>
+          <rect class="saves__d" style="--k:0" x="-4.6" y="-4.6" width="9.2" height="9.2" transform="translate(10 46) rotate(45)"/><rect class="saves__d" style="--k:1" x="-4.6" y="-4.6" width="9.2" height="9.2" transform="translate(46 46) rotate(45)"/><rect class="saves__d" style="--k:2" x="-4.6" y="-4.6" width="9.2" height="9.2" transform="translate(82 46) rotate(45)"/><rect class="saves__d" style="--k:3" x="-4.6" y="-4.6" width="9.2" height="9.2" transform="translate(118 46) rotate(45)"/>
+          <path class="saves__x" d="M159 41l10 10m0-10l-10 10"/>
+          <rect class="saves__d" style="--k:7" x="-4.6" y="-4.6" width="9.2" height="9.2" transform="translate(186 114) rotate(45)"/><rect class="saves__d" style="--k:8" x="-4.6" y="-4.6" width="9.2" height="9.2" transform="translate(220 114) rotate(45)"/>
+          <rect class="saves__d is-now" x="-5.4" y="-5.4" width="10.8" height="10.8" transform="translate(254 114) rotate(45)"/>
+          <text class="saves__t" x="4" y="76">autosave</text>
+          <text class="saves__t is-bad" x="164" y="26" text-anchor="middle">crash</text>
+          <text class="saves__t" x="168" y="142">restore</text>
+        </svg>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ Edge flow ═══════════════ -->
+<section class="section flow" id="edge-flow">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-reveal><i></i>Why hand-built</p>
+      <h2 class="title" data-reveal>Edge loops that <em>follow the form.</em></h2>
+      <p class="lead" data-reveal>A face deforms around its eyes and mouth, so that is where the loops have to close. QuadLoom plans those loops first and builds the rest of the mesh outward from them.</p>
+    </div>
+
+    <figure class="compare" data-reveal>
+      <div class="compare__pair">
+        <div class="compare__side">
+          <picture>
+            <source srcset="media/compare-a.avif" type="image/avif">
+            <img src="media/compare-a.jpg" width="700" height="760" loading="lazy" decoding="async" alt="A smiling bust retopologized with QuadLoom. The highlighted edge loops form closed rings around each eye and around the mouth.">
+          </picture>
+        </div>
+        <div class="compare__side">
+          <picture>
+            <source srcset="media/compare-b.avif" type="image/avif">
+            <img src="media/compare-b.jpg" width="700" height="760" loading="lazy" decoding="async" alt="The same bust remeshed with Instant Meshes. The highlighted edge loops run across the whole head instead of closing around the features.">
+          </picture>
+        </div>
+      </div>
+      <figcaption class="compare__cap">
+        <p><b class="tone-ok">QuadLoom</b>The highlighted loops close around each eye and around the mouth.</p>
+        <p><b class="tone-bad">Instant Meshes</b>The loops through the same places run across the whole head.</p>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════ Method ═══════════════ -->
+<section class="section method" id="method">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-reveal><i></i>How it works</p>
+      <h2 class="title" data-reveal>Plan, build, check. <em>Repeat.</em></h2>
+      <p class="lead" data-reveal>Your agent plays three roles in a loop. A planner lays out the edge flow, a builder adds one region per round, and a critic that didn’t build the round decides what happens next.</p>
+    </div>
+
+    <figure class="plate" data-reveal>
+      <div class="plate__scroll" tabindex="0" role="group" aria-label="Pipeline figure, scrollable on small screens">
+        <picture>
+          <source srcset="media/pipeline.avif" type="image/avif">
+          <img src="media/pipeline.jpg" width="2000" height="666" loading="lazy" decoding="async" alt="The QuadLoom pipeline. Sketch-guided planning: a sketcher draws an edge-flow sketch on the input and a planner writes ordered build steps. Region-by-region building: the builder places a key loop, extrudes, fills, bridges and mirrors. Round-wise checking: a critic reviews fixed views and gates check quads, poles, process and coverage; a failure goes back to the builder, a pass becomes the output mesh.">
+        </picture>
+      </div>
+      <figcaption><span>Fig. 1</span>The QuadLoom pipeline: sketch-guided planning, region-by-region building and round-wise checking.<em class="plate__hint">Swipe to see the whole figure</em></figcaption>
+    </figure>
+
+    <ol class="steps" data-stagger>
+      <li class="step step--plan">
+        <span class="step__no">01</span>
+        <h3>Planning</h3>
+        <p>The planner studies renders of the input, optionally with an edge-flow sketch drawn by an image model, and writes ordered build steps: where the loops and poles go, the density, and the order of the regions.</p>
+      </li>
+      <li class="step step--build">
+        <span class="step__no">02</span>
+        <h3>Building</h3>
+        <p>In each round the builder adds one region in Blender, one element per tool call, starting from the region’s key loop and growing outward.</p>
+      </li>
+      <li class="step step--check">
+        <span class="step__no">03</span>
+        <h3>Checking</h3>
+        <p>A critic that didn’t build the round reviews it on fixed views, and automatic checks test the quad ratio, poles, the build process and coverage. Anything that fails becomes the next round’s task.</p>
+      </li>
+      <li class="step step--export">
+        <span class="step__no">04</span>
+        <h3>Export</h3>
+        <p>When the mesh passes, or the round limit is reached, the result is exported to <code>retopo.obj</code>.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═══════════════ Inside a round ═══════════════ -->
+<section class="section round" id="round">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-reveal><i></i>Inside a round</p>
+      <h2 class="title" data-reveal>One region per round. <em>One element per call.</em></h2>
+      <p class="lead" data-reveal>Each editing call places a single ring, contour, loop or strip, one extrude of a few rows, one bridge or one fill. The agent looks at the result before it places the next.</p>
+    </div>
+
+    <div class="bench" data-bench data-reveal>
+      <div class="bench__bar">
+        <span class="bench__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="bench__name">round 03 <b>·</b> region: right eye</span>
+        <span class="bench__step">call <b data-bench-step>0</b> / 5</span>
+        <button class="bench__replay" type="button" data-bench-replay><svg aria-hidden="true"><use href="#i-replay"/></svg>Replay</button>
+      </div>
+
+      <div class="bench__body">
+        <ol class="log" data-bench-log aria-label="Tool calls in this round">
+          <li data-op="ring">
+            <code><span class="c-cmd">rt tool</span> <span class="c-fn">add_ring</span> <span class="c-arg">'{"n": 16, "radius": 0.11, "radius2": 0.08, "view": "front", "xy": [[0.67, 0.42]]}'</span></code>
+            <span class="log__out">closed loop · 16 verts</span>
+          </li>
+          <li data-op="extrude">
+            <code><span class="c-cmd">rt tool</span> <span class="c-fn">extrude_chain</span> <span class="c-arg">'{"chain": 0, "steps": 2}'</span></code>
+            <span class="log__out">2 rows · +32 quads</span>
+          </li>
+          <li data-op="fill">
+            <code><span class="c-cmd">rt tool</span> <span class="c-fn">fill_chain</span> <span class="c-arg">'{"chain": 1, "span": 4}'</span></code>
+            <span class="log__out">4 × 4 patch · +16 quads</span>
+          </li>
+          <li data-op="relax">
+            <code><span class="c-cmd">rt tool</span> <span class="c-fn">relax</span> <span class="c-arg">'{"iterations": 5}'</span></code>
+            <span class="log__out">interior verts smoothed and re-snapped</span>
+          </li>
+          <li data-op="finish">
+            <code><span class="c-cmd">rt tool</span> <span class="c-fn">finish</span> <span class="c-arg">'{"summary": "right eye: key loop, two rows, filled"}'</span></code>
+            <span class="log__out">round saved · handed to the critic</span>
+          </li>
+        </ol>
+
+        <div class="stage">
+          <svg class="stage__svg" viewBox="0 0 560 440" data-bench-stage role="img" aria-label="A quad patch around an eye being built: a 16-vertex ring, two extruded rows, then a 4 by 4 fill."></svg>
+          <span class="stage__tag">front view</span>
+        </div>
+      </div>
+
+      <div class="bench__foot">
+        <ul class="gate" data-bench-gate aria-label="Metric gate for this round">
+          <li data-ok="1"><i><svg><use href="#i-check"/></svg></i>quads<b>1.00</b></li>
+          <li data-ok="1"><i><svg><use href="#i-check"/></svg></i>poles<b>0.06</b></li>
+          <li data-ok="1"><i><svg><use href="#i-check"/></svg></i>process<b>ok</b></li>
+          <li data-ok="0"><i><svg><use href="#i-cross"/></svg></i>coverage<b>0.14</b></li>
+        </ul>
+        <p class="verdict" data-bench-verdict><b>Reviewer: 7/10</b><span>Not complete yet. Then build next: nose bridge</span></p>
+      </div>
+    </div>
+    <p class="note" data-reveal>An illustration of a single round. The tools and the gate are the real ones; the values are examples.</p>
+
+    <div class="specs">
+      <div class="spec" data-reveal>
+        <h3>Twenty-four tools, no remesher</h3>
+        <p>Every quad comes from the build tools. Pick a tool to see what it does.</p>
+        <div class="tools" data-tools>
+          <dl>
+            <dt>Key loops</dt>
+            <dd><button type="button" data-d="Slice the high poly with a plane; the cross-section becomes an edge loop. Best for tube-like parts: neck, torso, limbs, fingers, horns.">add_contour</button><button type="button" data-d="A circular or elliptic edge loop on the surface around a point: eyes, mouth, nostrils, ear canal, sockets.">add_ring</button><button type="button" data-d="An edge loop or chain with evenly spaced verts through a path traced on a render.">add_loop</button><button type="button" data-d="A one-quad-wide strip of quads along a path: brow line, jaw line, muscle flow, panel edge.">add_strip</button></dd>
+            <dt>Growing</dt>
+            <dd><button type="button" data-d="Grow rows of quads from a chain, sliding along the surface.">extrude_chain</button><button type="button" data-d="Connect two chains with quads; cuts add intermediate loops so wide gaps still get square-ish quads.">bridge_chains</button><button type="button" data-d="Fill a closed hole with a quad grid patch.">fill_chain</button><button type="button" data-d="One quad from four points, to patch corners and odd gaps.">add_quad</button></dd>
+            <dt>Editing</dt>
+            <dd><button type="button" data-d="Weld open-edge verts of separate patches that nearly touch, to zip seams.">merge_by_distance</button><button type="button" data-d="Move the nearest retopo vertex to a new position, snapped to the surface.">move_vertex</button><button type="button" data-d="Delete the retopo faces inside a sphere, to rebuild that area.">delete_region</button><button type="button" data-d="Smooth interior verts and re-snap them; open edges stay put.">relax</button><button type="button" data-d="Mirror the kept half across the model’s symmetry plane and weld the seam.">symmetrize</button></dd>
+            <dt>Observing</dt>
+            <dd><button type="button" data-d="Retopo metrics: quad ratio, poles, open chains, coverage and the two-way shape match.">get_stats</button><button type="button" data-d="A dense local shape match at one spot: chamfer, hausdorff95 and max deviation.">shape_check</button><button type="button" data-d="Render the high poly in gray with the retopo on top: blue faces, black edges, orange open edges.">render</button><button type="button" data-d="Convert image coordinates of a view into 3D surface points.">pick_points</button><button type="button" data-d="The bounding box of the high poly.">bounds</button><button type="button" data-d="List the open chains: boundaries of the quad surface and loose loops.">chains</button><button type="button" data-d="The ordered vertex positions of one chain.">chain_points</button></dd>
+            <dt>Control</dt>
+            <dd><button type="button" data-d="Snapshot the retopo mesh under a tag.">checkpoint</button><button type="button" data-d="Restore the retopo mesh from a checkpoint.">rollback</button><button type="button" data-d="An escape hatch for inspection and small local fixes only. It never builds geometry.">run_python</button><button type="button" data-d="End the round once its region is done and hand it to the critic.">finish</button></dd>
+          </dl>
+          <p class="tools__desc" data-tools-desc aria-live="polite"><b>add_ring</b><span>A circular or elliptic edge loop on the surface around a point: eyes, mouth, nostrils, ear canal, sockets.</span></p>
+        </div>
+      </div>
+
+      <div class="spec" data-reveal>
+        <h3>A gate that can’t be argued away</h3>
+        <p>A round is accepted only when the critic passes it and every check below holds. The gate is checked in code.</p>
+        <table class="gates">
+          <caption class="sr">Acceptance thresholds of the metric gate</caption>
+          <tbody>
+            <tr><th scope="row">Coverage</th><td>≥ 0.97</td><td>share of the high poly near the retopo</td></tr>
+            <tr><th scope="row">Quad ratio</th><td>≥ 0.97</td><td>quads over all faces</td></tr>
+            <tr><th scope="row">Pole ratio</th><td>≤ 0.10</td><td>interior verts with valence 3, 5 or more</td></tr>
+            <tr><th scope="row">Surface deviation</th><td>≤ 1.5%</td><td>worst face-center distance to the input</td></tr>
+            <tr><th scope="row">Non-manifold edges</th><td>0</td><td>and no more open chains than the input</td></tr>
+            <tr class="gates__sep"><th scope="row">Chamfer</th><td>≤ 0.5%</td><td>mean two-way distance to the input</td></tr>
+            <tr><th scope="row">Hausdorff 95</th><td>≤ 1.0%</td><td>95th percentile of the worse direction</td></tr>
+            <tr><th scope="row">Normal consistency</th><td>≥ 0.85</td><td>catches folds and flipped patches</td></tr>
+            <tr><th scope="row">Process</th><td>pass</td><td>one region per round, one element per call</td></tr>
+          </tbody>
+        </table>
+        <p class="gates__note">The three shape-match checks apply once coverage passes. Distances are relative to the bounding-box diagonal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ Process ═══════════════ -->
+<section class="section process" id="process">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-reveal><i></i>Round by round</p>
+      <h2 class="title" data-reveal>From 152k triangles <em>to 3,308 quads.</em></h2>
+      <p class="lead" data-reveal>Simple shapes take a few rounds. Heads and characters typically take 10 to 25. This bust took eleven.</p>
+    </div>
+
+    <ol class="stages" data-stages>
+      <li>
+        <picture><source srcset="media/stage-0.avif" type="image/avif"><img src="media/stage-0.jpg" width="417" height="432" loading="lazy" decoding="async" alt="The input sculpt of a smiling bust, a dense gray triangle mesh."></picture>
+        <div class="stages__cap"><b>Input</b><span>152k triangles</span></div>
+      </li>
+      <li>
+        <picture><source srcset="media/stage-1.avif" type="image/avif"><img src="media/stage-1.jpg" width="417" height="432" loading="lazy" decoding="async" alt="After round 1: the main loops cover one half of the bust."></picture>
+        <div class="stages__cap"><b>Round 1</b><span>main loops</span></div>
+      </li>
+      <li>
+        <picture><source srcset="media/stage-2.avif" type="image/avif"><img src="media/stage-2.jpg" width="417" height="432" loading="lazy" decoding="async" alt="After round 3: rings around the eyes, mouth and nose are in place."></picture>
+        <div class="stages__cap"><b>Round 3</b><span>eye, mouth, nose rings</span></div>
+      </li>
+      <li>
+        <picture><source srcset="media/stage-3.avif" type="image/avif"><img src="media/stage-3.jpg" width="417" height="432" loading="lazy" decoding="async" alt="After round 11: the finished quad mesh of the bust."></picture>
+        <div class="stages__cap"><b>Round 11</b><span>3,308 quads</span></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═══════════════ Results ═══════════════ -->
+<section class="section results" id="results">
+  <div class="wrap wrap--wide">
+    <div class="head head--center">
+      <p class="eyebrow" data-reveal><i></i>Results</p>
+      <h2 class="title" data-reveal>Eight meshes, <em>retopologized by hand.</em></h2>
+    </div>
+
+    <figure class="lineup" data-reveal>
+      <picture>
+        <source srcset="media/lineup.avif" type="image/avif">
+        <img src="media/lineup.jpg" width="1800" height="540" loading="lazy" decoding="async" alt="Eight meshes retopologized with QuadLoom, shown as wireframes: a cartoon bunny, a robot, a creature with outstretched arms, a smiling bust, Suzanne, a dog, a female bust and a realistic head.">
+      </picture>
+    </figure>
+
+    <ul class="gallery" data-stagger>
+      <li class="tile" data-spot><picture><source srcset="media/g-female-bust.avif" type="image/avif"><img src="media/g-female-bust.jpg" width="640" height="640" loading="lazy" decoding="async" alt="Wireframe render of a female bust retopologized with QuadLoom"></picture><span>Female bust</span></li>
+      <li class="tile" data-spot><picture><source srcset="media/g-dog.avif" type="image/avif"><img src="media/g-dog.jpg" width="640" height="640" loading="lazy" decoding="async" alt="Wireframe render of a dog head retopologized with QuadLoom"></picture><span>Dog</span></li>
+      <li class="tile" data-spot><picture><source srcset="media/g-bunny.avif" type="image/avif"><img src="media/g-bunny.jpg" width="640" height="640" loading="lazy" decoding="async" alt="Wireframe render of a cartoon bunny retopologized with QuadLoom"></picture><span>Cartoon bunny</span></li>
+      <li class="tile" data-spot><picture><source srcset="media/g-robot.avif" type="image/avif"><img src="media/g-robot.jpg" width="640" height="640" loading="lazy" decoding="async" alt="Wireframe render of a small robot retopologized with QuadLoom"></picture><span>Robot</span></li>
+      <li class="tile" data-spot><picture><source srcset="media/g-bust.avif" type="image/avif"><img src="media/g-bust.jpg" width="640" height="640" loading="lazy" decoding="async" alt="Wireframe render of a smiling bust retopologized with QuadLoom"></picture><span>Smiling bust</span></li>
+      <li class="tile" data-spot><picture><source srcset="media/g-head.avif" type="image/avif"><img src="media/g-head.jpg" width="640" height="640" loading="lazy" decoding="async" alt="Wireframe render of a realistic head retopologized with QuadLoom"></picture><span>Realistic head</span></li>
+      <li class="tile" data-spot><picture><source srcset="media/g-suzanne.avif" type="image/avif"><img src="media/g-suzanne.jpg" width="640" height="640" loading="lazy" decoding="async" alt="Wireframe render of Suzanne, the Blender monkey, retopologized with QuadLoom"></picture><span>Suzanne</span></li>
+      <li class="tile tile--cta" data-spot>
+        <a class="tile__link" href="#start">
+          <svg class="tile__mark" aria-hidden="true"><use href="#i-mark"/></svg>
+          <b>Yours next</b>
+          <span>Run it on your own mesh<svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════ Get started ═══════════════ -->
+<section class="section start" id="start">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-reveal><i></i>Get started</p>
+      <h2 class="title" data-reveal>Run it in <em>your own agent.</em></h2>
+      <p class="lead" data-reveal>You need Blender 3.6 or later, Python 3.10 or later, and Claude Code or Codex.</p>
+    </div>
+
+    <div class="start__grid">
+      <div class="term" data-tabs data-reveal>
+        <div class="term__tabs" role="tablist" aria-label="Installation method">
+          <button type="button" role="tab" id="tab-plugin" aria-controls="pane-plugin" aria-selected="true">Claude Code plugin</button>
+          <button type="button" role="tab" id="tab-script" aria-controls="pane-script" aria-selected="false" tabindex="-1">Install script</button>
+        </div>
+        <div class="term__pane" role="tabpanel" id="pane-plugin" aria-labelledby="tab-plugin">
+          <button class="copy" type="button" data-copy aria-label="Copy the commands"><svg class="is-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="is-done" aria-hidden="true"><use href="#i-check"/></svg></button>
+<pre><code><span class="c-fn">/plugin</span> marketplace add <span class="c-arg">AidenZhao/QuadLoom</span>
+<span class="c-fn">/plugin</span> install <span class="c-arg">quadloom@quadloom</span></code></pre>
+          <p class="term__note">Run both commands inside Claude Code.</p>
+        </div>
+        <div class="term__pane" role="tabpanel" id="pane-script" aria-labelledby="tab-script" hidden>
+          <button class="copy" type="button" data-copy aria-label="Copy the commands"><svg class="is-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="is-done" aria-hidden="true"><use href="#i-check"/></svg></button>
+<pre><code><span class="c-fn">git</span> clone <span class="c-arg">https://github.com/AidenZhao/QuadLoom.git</span>
+<span class="c-fn">cd</span> QuadLoom
+<span class="c-fn">python3</span> install.py --claude     <span class="c-dim"># or --codex</span></code></pre>
+          <p class="term__note">Works for Claude Code and Codex. If Blender is not at the default macOS location, set <code>BLENDER_BIN</code> to its path.</p>
+        </div>
+      </div>
+
+      <div class="ask" data-reveal>
+        <p class="ask__label">Then start a new session and describe the task</p>
+        <div class="ask__box">
+          <p class="ask__text" data-typed>Retopologize examples/suzanne_high.obj to about 1,500 quads and open the Blender window so I can watch.</p>
+          <div class="ask__row">
+            <span class="ask__hint">The skill is triggered automatically</span>
+            <button class="copy copy--inline" type="button" data-copy="Retopologize examples/suzanne_high.obj to about 1,500 quads and open the Blender window so I can watch." aria-label="Copy the prompt"><svg class="is-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="is-done" aria-hidden="true"><use href="#i-check"/></svg></button>
+          </div>
+        </div>
+        <p class="ask__more">You can also invoke it directly with <code>/quadloom</code> in Claude Code (<code>/quadloom:quadloom</code> when installed as a plugin) or <code>$quadloom</code> in Codex. In your request you can specify the target face count, which part to build first, and whether to show the Blender window.</p>
+      </div>
+    </div>
+
+    <dl class="notes" data-stagger>
+      <div>
+        <dt>Run time</dt>
+        <dd>Simple shapes take a few rounds. Heads and characters typically take 10 to 25 rounds, which can take from several minutes to a few hours.</dd>
+      </div>
+      <div>
+        <dt>Optional gateway</dt>
+        <dd>To use an image model for edge-flow sketches or a second model as critic, configure an OpenAI-compatible gateway as described in <a href="https://github.com/AidenZhao/QuadLoom/blob/main/skills/quadloom/.env.example" rel="noopener"><code>.env.example</code></a>.</dd>
+      </div>
+      <div>
+        <dt>Sandbox</dt>
+        <dd>Blender runs as a background process that the agent reaches over <code>127.0.0.1</code>. If your agent’s sandbox blocks local networking or launching applications, allow these commands to run outside the sandbox.</dd>
+      </div>
+      <div>
+        <dt>Security</dt>
+        <dd>The agent can run Python inside Blender with your user permissions. Use QuadLoom on a machine you trust.</dd>
+      </div>
+    </dl>
+
+    <ul class="docs" data-reveal>
+      <li><a class="doc" href="https://github.com/AidenZhao/QuadLoom/blob/main/skills/quadloom/SKILL.md" rel="noopener"><b>SKILL.md</b><span>The workflow the agent follows</span><svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      <li><a class="doc" href="https://github.com/AidenZhao/QuadLoom/blob/main/skills/quadloom/references/cli.md" rel="noopener"><b>references/cli.md</b><span>Command reference</span><svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
+      <li><a class="doc" href="https://github.com/AidenZhao/QuadLoom/blob/main/CHANGELOG.md" rel="noopener"><b>CHANGELOG.md</b><span>v0.1.0, first public release</span><svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════ Citation ═══════════════ -->
+<section class="section cite" id="cite">
+  <div class="wrap">
+    <div class="cite__grid">
+      <div class="head">
+        <p class="eyebrow" data-reveal><i></i>Citation</p>
+        <h2 class="title title--sm" data-reveal>Cite <em>QuadLoom.</em></h2>
+        <p class="lead" data-reveal>If QuadLoom is useful in your work, please cite the paper.</p>
+        <p class="cite__note" data-reveal>The preprint has been submitted to arXiv. Its identifier will be added here once it is online.</p>
+      </div>
+      <div class="bib" data-reveal>
+        <button class="copy" type="button" data-copy aria-label="Copy the BibTeX entry"><svg class="is-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="is-done" aria-hidden="true"><use href="#i-check"/></svg></button>
+<pre><code><span class="bl"><span class="c-fn">@article</span>{zhao2026quadloom,</span><span class="bl bl--f">  <span class="c-key">title</span>   = {<span class="c-arg">QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology</span>},</span><span class="bl bl--f">  <span class="c-key">author</span>  = {<span class="c-arg">Zhao, Yuming and Hou, Junhui</span>},</span><span class="bl bl--f">  <span class="c-key">journal</span> = {<span class="c-arg">arXiv preprint</span>},</span><span class="bl bl--f">  <span class="c-key">year</span>    = {<span class="c-arg">2026</span>}</span><span class="bl">}</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════════ Footer ═══════════════ -->
+<footer class="foot">
+  <div class="foot__mark" aria-hidden="true"><span>QuadLoom</span></div>
+  <div class="wrap">
+    <div class="foot__row">
+      <p>Released under the <a href="https://github.com/AidenZhao/QuadLoom/blob/main/LICENSE" rel="noopener">MIT License</a>. © 2026 Yuming Zhao and Junhui Hou.</p>
+      <ul>
+        <li><a href="https://github.com/AidenZhao/QuadLoom" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/AidenZhao/QuadLoom/releases" rel="noopener">Releases</a></li>
+        <li><a href="https://github.com/AidenZhao/QuadLoom/issues" rel="noopener">Issues</a></li>
+        <li><a href="#top">Back to top</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
