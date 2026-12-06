@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets (the template .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# Run outputs: they hold machine-specific absolute paths
+runs/
+*.log
+
+# Blender backups
+*.blend[0-9]*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json
+
+# Release zips (uploaded to GitHub Releases, not committed)
+dist/

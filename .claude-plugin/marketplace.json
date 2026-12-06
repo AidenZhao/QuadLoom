@@ -1,0 +1,22 @@
+{
+  "name": "quadloom",
+  "owner": {
+    "name": "QuadLoom contributors"
+  },
+  "metadata": {
+    "description": "Agent skills for hand-built quad retopology in Blender",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "quadloom",
+      "description": "Hand-built quad retopology in Blender: plan the edge flow, build region by region with bmesh tools (no auto-remesher), review every round with an independent critic and a metric gate, export.",
+      "version": "0.1.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/quadloom"
+      ]
+    }
+  ]
+}
