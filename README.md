@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.svg">
-  <img alt="QuadLoom" src="assets/wordmark-light.svg" width="640">
+  <img alt="QuadLoom" src="assets/wordmark-light.svg" width="560">
 </picture>
 
 <p>An agent skill for hand-built quad retopology in Blender.</p>
