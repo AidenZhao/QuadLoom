@@ -8,13 +8,14 @@
 <p>An agent skill for hand-built quad retopology in Blender.</p>
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.09587-B4544B?style=flat-square&labelColor=2B3137&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.09587)
+[![Project Page](https://img.shields.io/badge/Project-Page-4E8C88?style=flat-square&labelColor=2B3137&logo=googlechrome&logoColor=white)](https://aidenzhao.github.io/quadloom-page/)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-C2785C?style=flat-square&labelColor=2B3137&logo=claude&logoColor=white)](#installation)
 [![Codex](https://img.shields.io/badge/Codex-skill-6B8396?style=flat-square&labelColor=2B3137)](#installation)
 [![Blender](https://img.shields.io/badge/Blender-3.6+-C98A4B?style=flat-square&labelColor=2B3137&logo=blender&logoColor=white)](https://www.blender.org/download/)
 [![Python](https://img.shields.io/badge/Python-3.10+-4F7DA6?style=flat-square&labelColor=2B3137&logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-6A9A78?style=flat-square&labelColor=2B3137)](LICENSE)
 
-<sub><a href="https://arxiv.org/abs/2612.09587">Paper</a> &nbsp;·&nbsp; <a href="#news">News</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#how-it-works">How It Works</a> &nbsp;·&nbsp; <a href="#results">Results</a> &nbsp;·&nbsp; <a href="#citation">Citation</a></sub>
+<sub><a href="https://arxiv.org/abs/2612.09587">Paper</a> &nbsp;·&nbsp; <a href="https://aidenzhao.github.io/quadloom-page/">Project Page</a> &nbsp;·&nbsp; <a href="#news">News</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#how-it-works">How It Works</a> &nbsp;·&nbsp; <a href="#results">Results</a> &nbsp;·&nbsp; <a href="#citation">Citation</a></sub>
 
 </div>
 
