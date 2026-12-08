@@ -7,13 +7,14 @@
 
 <p>An agent skill for hand-built quad retopology in Blender.</p>
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.09587-B4544B?style=flat-square&labelColor=2B3137&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2612.09587)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-C2785C?style=flat-square&labelColor=2B3137&logo=claude&logoColor=white)](#installation)
 [![Codex](https://img.shields.io/badge/Codex-skill-6B8396?style=flat-square&labelColor=2B3137)](#installation)
 [![Blender](https://img.shields.io/badge/Blender-3.6+-C98A4B?style=flat-square&labelColor=2B3137&logo=blender&logoColor=white)](https://www.blender.org/download/)
 [![Python](https://img.shields.io/badge/Python-3.10+-4F7DA6?style=flat-square&labelColor=2B3137&logo=python&logoColor=white)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-6A9A78?style=flat-square&labelColor=2B3137)](LICENSE)
 
-<sub><a href="#news">News</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#how-it-works">How It Works</a> &nbsp;·&nbsp; <a href="#results">Results</a></sub>
+<sub><a href="https://arxiv.org/abs/2612.09587">Paper</a> &nbsp;·&nbsp; <a href="#news">News</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#how-it-works">How It Works</a> &nbsp;·&nbsp; <a href="#results">Results</a> &nbsp;·&nbsp; <a href="#citation">Citation</a></sub>
 
 </div>
 
@@ -25,6 +26,8 @@
 
 ## News
 
+- **2026-12-06** · The paper, *QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology*, is
+  on [arXiv](https://arxiv.org/abs/2612.09587).
 - **2026-11-18** · **v0.1.0** released. This is the first public version of QuadLoom, with support for Claude Code
   and Codex.
 
@@ -37,7 +40,8 @@ way a 3D artist works. Each round is reviewed by an independent critic and check
 the next region is built.
 
 It works with sculpts, scans and AI-generated meshes in `.obj`, `.fbx`, `.glb`, `.gltf`, `.ply` and `.stl`, and
-outputs a quad mesh as `retopo.obj`.
+outputs a quad mesh as `retopo.obj`. The method and its evaluation are described in the
+[paper](https://arxiv.org/abs/2612.09587).
 
 ## Features
 
@@ -126,6 +130,19 @@ whether to show the Blender window.
 - [`SKILL.md`](skills/quadloom/SKILL.md): the workflow the agent follows
 - [`references/cli.md`](skills/quadloom/references/cli.md): command reference
 - `python3 tests/test_session.py`: an end-to-end test that runs a full retopology in Blender
+
+## Citation
+
+If you use QuadLoom in your research, please cite the paper:
+
+```bibtex
+@article{zhao2026quadloom,
+  title   = {QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology},
+  author  = {Zhao, Yuming and Hou, Junhui},
+  journal = {arXiv preprint arXiv:2612.09587},
+  year    = {2026}
+}
+```
 
 ## License
 
