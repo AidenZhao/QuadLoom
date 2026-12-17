@@ -9,6 +9,8 @@ RETOPO_PLAN_IMAGE_MODEL, RETOPO_PLANNER_MODEL, RETOPO_CRITIC_MODEL, BLENDER_BIN,
 from __future__ import annotations
 
 import os
+import re
+import shutil
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,6 +54,30 @@ def _env(key: str, default: str) -> str:
     return os.environ.get(key, default)
 
 
+def _default_blender_bin() -> str:
+    if os.name == "nt":
+        found = shutil.which("blender")
+        if found:
+            return found
+        pf = Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+        pf86 = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
+        bf_dir = pf / "Blender Foundation"
+        if bf_dir.is_dir():
+            def _ver_key(p: Path) -> tuple[int, ...]:
+                return tuple(int(n) for n in re.findall(r"\d+", p.parent.name))
+            for exe in sorted(bf_dir.glob("Blender*/blender.exe"), key=_ver_key, reverse=True):
+                if exe.is_file():
+                    return str(exe)
+        for steam_exe in (
+            pf86 / "Steam" / "steamapps" / "common" / "Blender" / "blender.exe",
+            pf / "Steam" / "steamapps" / "common" / "Blender" / "blender.exe",
+        ):
+            if steam_exe.is_file():
+                return str(steam_exe)
+        return "blender.exe"
+    return "/Applications/Blender.app/Contents/MacOS/Blender"
+
+
 STEP_SAFETY_CAP = 500  # per round, when max_react_steps is 0 (no limit)
 
 
@@ -71,8 +97,7 @@ class Config:
     critic_model: str = field(default_factory=lambda: _env("RETOPO_CRITIC_MODEL", "gemini-3.1-pro-preview"))
 
     # --- blender bridge ---
-    blender_bin: str = field(default_factory=lambda: _env(
-        "BLENDER_BIN", "/Applications/Blender.app/Contents/MacOS/Blender"))
+    blender_bin: str = field(default_factory=lambda: _env("BLENDER_BIN", _default_blender_bin()))
     blender_host: str = "127.0.0.1"  # the launched bridge binds here; with attach, where to find a running one
     blender_port: int = field(default_factory=lambda: int(_env("BLENDER_PORT", "8765")))
     bridge_script: Path = PKG_DIR / "blender" / "bridge_server.py"  # run by Blender via --python
