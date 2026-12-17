@@ -199,6 +199,13 @@ class BlenderClient:
             pass
 
     def _port_open(self) -> bool:
+        if os.name == "nt":
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                try:
+                    s.bind((self.cfg.blender_host, self.cfg.blender_port))
+                    return False
+                except OSError:
+                    return True
         try:
             socket.create_connection((self.cfg.blender_host, self.cfg.blender_port), timeout=1).close()
             return True
