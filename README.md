@@ -27,6 +27,7 @@
 
 ## News
 
+- **2026-12-28** · **v0.1.1** released. It fixes startup on Windows.
 - **2026-12-06** · The paper, *QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology*, is
   on [arXiv](https://arxiv.org/abs/2612.09587).
 - **2026-11-18** · **v0.1.0** released. This is the first public version of QuadLoom, with support for Claude Code
